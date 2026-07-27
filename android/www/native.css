@@ -1,11 +1,14 @@
 /* ==========================================================================
    BNIINE ANDROID — mobile-only tuning on top of the shared web styles.
    Loaded AFTER styles.css in index.html.
-   Priorities: (1) page scrolls, (2) orders reachable without scrolling,
-   (3) compact HUD, (4) board fits.
+   Goals:
+     1. Page must scroll on Android WebView.
+     2. Souk Orders must be reachable without acrobatics.
+     3. Board must be centered and fit the phone.
+     4. HUD must not overflow off-screen.
    ========================================================================== */
 
-/* ---- Safe-area padding for notches, status bar, gesture area ---- */
+/* ---- Safe-area vars ---- */
 :root {
   --safe-top:    env(safe-area-inset-top,    0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -13,7 +16,7 @@
   --safe-right:  env(safe-area-inset-right,  0px);
 }
 
-/* ---- Make the page actually scrollable inside the Android WebView ---- */
+/* ---- Force the page scrollable inside Capacitor's WebView ---- */
 html, body {
   height: auto !important;
   min-height: 100%;
@@ -29,71 +32,72 @@ body {
   padding-right:  var(--safe-right);
 }
 
-/* Splash respects safe areas so the logo doesn't hide under the notch */
-.splash { padding-top: max(var(--s-5), var(--safe-top)); }
+/* Splash respects safe areas */
+.splash {
+  padding-top: max(var(--s-5), var(--safe-top));
+  background-color: #2B1810 !important;
+}
 
-/* ---- App shell fills viewport but stays scrollable ---- */
+/* ---- App shell: no forced min-height, let content own the page height ---- */
 .app {
   max-width: 100vw;
-  padding: 6px 8px calc(var(--s-5) + var(--safe-bottom));
-  min-height: auto;   /* let content push the page height, don't lock it */
+  min-height: auto;
+  padding: 8px 8px calc(var(--s-5) + var(--safe-bottom));
   gap: 8px;
 }
 
-/* ---- HUD: single tight row, smaller icons, no wrap ---- */
+/* ==========================================================================
+   HUD — one tight row, no wrap-off-screen
+   ========================================================================== */
 .hud {
-  grid-template-columns: auto 1fr auto;
   padding: 6px 8px;
   gap: 6px;
   border-radius: 14px;
 }
-.hud__brand      { gap: 6px; }
-.hud__plaque-img { width: 34px; height: 34px; }
-.hud__logo       { font-size: 16px; line-height: 1; }
+.hud__brand-text { min-width: 0; }
+.hud__logo       { font-size: 16px; line-height: 1.05; }
 .hud__sub        { font-size: 8px; letter-spacing: 0.06em; }
+.hud__plaque-img { width: 34px; height: 34px; }
 
-.hud__meters { gap: 6px; }
-.meter { padding: 4px 8px; font-size: 12px; gap: 4px; }
-.meter__icon { width: 20px; height: 20px; }
+.meter        { padding: 4px 8px; font-size: 12px; gap: 4px; min-width: 0; }
+.meter__icon  { width: 20px; height: 20px; }
+.meter__val   { font-size: 13px; }
 
-.hud__actions {
-  gap: 4px;
-  flex-wrap: nowrap;
-  justify-content: flex-end;
-}
-.btn__label      { display: none; }
-.btn__cost       { display: none; }
-.btn--icon       { width: 40px; height: 40px; }
-.btn--icon svg   { width: 22px; height: 22px; }
-.btn--primary    {
-  padding: 6px 10px;
-  min-height: 40px;
-  border-radius: 12px;
-}
+.hud__actions { gap: 4px; }
+.btn__label   { display: none; }
+.btn__cost    { display: none; }
+.btn--icon    { width: 40px; height: 40px; }
+.btn--icon svg { width: 22px; height: 22px; }
+.btn--primary { padding: 6px 10px; min-height: 40px; border-radius: 12px; }
 .btn--primary svg { width: 22px; height: 22px; }
 
-/* ---- Rank + XP bar: tighter ---- */
-.level-bar { padding: 6px 10px; gap: 8px; border-radius: 12px; }
+/* Rank + XP bar tighter */
+.level-bar        { padding: 6px 10px; gap: 8px; border-radius: 12px; }
 .level-bar__badge { min-width: 44px; padding: 2px 6px; }
 .level-bar__num   { font-size: 20px; }
 .level-bar__title { font-size: 11px; }
 .level-bar__xp    { min-width: 60px; font-size: 11px; }
 
-/* ---- Stage: put orders ABOVE the board so they're visible without scroll ---- */
+/* ==========================================================================
+   STAGE — flex column so ordering is unambiguous (no grid area collisions)
+   Order: chef → stalls (Souk Orders) → board.
+   This puts the daily challenge / orders / free-crate above the fold.
+   ========================================================================== */
 .stage {
-  grid-template-columns: 1fr !important;
-  grid-template-areas:
-    "chef"
-    "stalls"
-    "board" !important;
+  display: flex !important;
+  flex-direction: column !important;
+  grid-template-columns: none !important;
+  grid-template-areas: none !important;
   gap: 8px;
+  align-items: stretch;
 }
-.chef       { grid-area: chef; }
-.stalls     { grid-area: stalls; }
-.board-wrap { grid-area: board; }
+.chef       { order: 1; }
+.stalls     { order: 2; }
+.board-wrap { order: 3; }
 
-/* ---- Chef strip: slim horizontal bar, face on the right ---- */
+/* Chef strip: slim horizontal bar with the face on the right */
 .chef {
+  display: flex;
   flex-direction: row;
   align-items: center;
   gap: 10px;
@@ -103,7 +107,7 @@ body {
   border-radius: 12px;
   box-shadow: var(--shadow-1);
 }
-.chef__figure   { max-width: 56px; flex-shrink: 0; margin: 0; order: 2; }
+.chef__figure     { max-width: 56px; flex-shrink: 0; margin: 0; order: 2; }
 .chef__figure img { width: 56px; height: 56px; }
 .bubble {
   max-width: none;
@@ -118,10 +122,10 @@ body {
   line-height: 1.35;
   order: 1;
 }
-.bubble::after   { display: none; }
-.chef__stalls    { display: none; }
+.bubble::after { display: none; }
+.chef__stalls  { display: none; }
 
-/* ---- Stalls (orders panel) as a compact card ---- */
+/* Stalls card (Souk Orders) compact */
 .stalls {
   padding: 8px 10px;
   gap: 6px;
@@ -129,7 +133,6 @@ body {
 }
 .stalls__title { font-size: 13px; letter-spacing: 0.12em; margin: 0; }
 
-/* Challenge card compact */
 .challenge          { padding: 6px 8px; gap: 8px; border-radius: 10px; }
 .challenge__crown   { width: 28px; height: 28px; }
 .challenge__crown svg { width: 20px; height: 20px; }
@@ -140,7 +143,7 @@ body {
 .challenge__reward  { font-size: 11px; padding: 3px 6px; }
 .challenge__reward svg { width: 14px; height: 14px; }
 
-/* Orders: horizontal-scrollable strip on phone so all 3 fit without pushing the board down */
+/* Orders as a horizontal-scrollable strip */
 .orders {
   display: flex;
   flex-direction: row;
@@ -165,34 +168,52 @@ body {
 .order__reward  { padding: 3px 6px; font-size: 10.5px; }
 .order__reward svg { width: 12px; height: 12px; }
 
-/* Free-crate button compact */
-#freeCrateBtn { min-height: 40px; padding: 6px 10px; font-size: 12px; }
-#freeCrateBtn svg { width: 20px; height: 20px; }
+#freeCrateBtn      { min-height: 40px; padding: 6px 10px; font-size: 12px; }
+#freeCrateBtn svg  { width: 20px; height: 20px; }
 
-/* ---- Board: fit the phone AND allow the page to scroll from board area ---- */
+/* ==========================================================================
+   BOARD — center it, keep it inside the viewport, allow page scroll from it
+   ========================================================================== */
 :root {
-  --cell: 50px;
+  --cell: 52px;
   --cell-gap: 5px;
 }
-@media (max-width: 400px) { :root { --cell: 46px; } }
-@media (max-width: 360px) { :root { --cell: 42px; } }
-@media (max-height: 760px) { :root { --cell: 44px; --cell-gap: 4px; } }
+@media (max-width: 400px) { :root { --cell: 48px; } }
+@media (max-width: 360px) { :root { --cell: 44px; --cell-gap: 4px; } }
+@media (max-height: 760px) { :root { --cell: 46px; --cell-gap: 4px; } }
 
-.board-frame { padding: 8px; border-radius: 14px; }
-/* CRITICAL: pan-y so users can vertical-scroll starting on the board.
-   The game reads tap/pointerdown for tile merges; those still fire. */
-.board       { touch-action: pan-y !important; padding: 6px; }
-.board-frame::before, .board-frame::after { display: none; }
+.board-wrap {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  width: 100%;
+  gap: 8px;
+}
+.board-frame {
+  padding: 8px !important;
+  border-radius: 14px;
+  margin: 0 auto;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.board-frame::before,
+.board-frame::after { display: none; }   /* medallions crowd the phone */
+
+/* CRITICAL: pan-y lets the page scroll from the board. Taps still fire
+   through, and merging works because taps don't move. */
+.board { touch-action: pan-y !important; padding: 6px !important; }
+
 .board-status { font-size: 11px; }
 
-/* ---- Touch targets: minimum 44px for tap accuracy ---- */
+/* ==========================================================================
+   TOUCH TARGETS & MODALS
+   ========================================================================== */
 .btn, .toggle, .order, .powerup, .book__card, .achievement,
 #startBtn, #tutorialNext, #tutorialSkip, #crateContinue,
 #bookClose, #settingsClose, #achievementsClose, #shopClose {
   min-height: 44px;
 }
 
-/* ---- Modals: full-screen feel on phones, scrollable body ---- */
 .modal__panel {
   max-width: calc(100vw - 20px);
   max-height: calc(100vh - var(--safe-top) - var(--safe-bottom) - 20px);
@@ -202,17 +223,14 @@ body {
   -webkit-overflow-scrolling: touch;
 }
 
-/* Prevent long-press text selection on tiles and buttons */
+/* No text selection on interactive game surfaces */
 .tile, .btn, .order, .powerup, .book__card, .achievement, .toggle, .challenge {
   -webkit-user-select: none;
           user-select: none;
   -webkit-touch-callout: none;
 }
 
-/* Native splash handoff: solid brown backdrop for a clean transition */
-.splash { background-color: #2B1810 !important; }
-
-/* Hide desktop-only ambient scene lanterns on very small phones to save GPU */
+/* Hide the ambient lanterns on very small phones to keep the GPU cool */
 @media (max-width: 400px) {
   .scene__lantern { display: none; }
 }
