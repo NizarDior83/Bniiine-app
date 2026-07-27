@@ -799,17 +799,30 @@
     undoBtn.disabled = undoStack.length === 0;
   }
 
+  const CUSTOMERS = [
+    { png: 'assets/customer-1-grandma.png',    webp: 'assets/customer-1-grandma.webp',    label: 'Grandma' },
+    { png: 'assets/customer-2-young-man.png',  webp: 'assets/customer-2-young-man.webp',  label: 'Young man' },
+    { png: 'assets/customer-3-merchant.png',   webp: 'assets/customer-3-merchant.webp',   label: 'Merchant' },
+  ];
+
   function renderOrders() {
     ordersEl.innerHTML = '';
     state.orders.forEach((o, i) => {
       const def = chainDef(o.chain, o.tier);
+      const cust = CUSTOMERS[i % CUSTOMERS.length];
       const el = document.createElement('button');
       el.type = 'button';
       el.className = 'order';
       if (activeOrderIdx === i) el.classList.add('is-active');
       el.dataset.idx = String(i);
-      el.setAttribute('aria-label', `Order: ${def.name}, tier ${o.tier}, reward ${o.reward}`);
+      el.setAttribute('aria-label', `Order from ${cust.label}: ${def.name}, tier ${o.tier}, reward ${o.reward}`);
       el.innerHTML = `
+        <span class="order__avatar">
+          <picture>
+            <source srcset="${cust.webp}" type="image/webp" />
+            <img src="${cust.png}" alt="" />
+          </picture>
+        </span>
         <span class="order__icon"><svg viewBox="0 0 64 64"><use href="${def.icon}"/></svg></span>
         <span class="order__info">
           <span class="order__name">${def.name}</span>
@@ -822,6 +835,7 @@
       el.addEventListener('click', () => { AudioFX.click(); selectOrder(i); });
       ordersEl.appendChild(el);
     });
+    if (window.__bniine_orders_updated) window.__bniine_orders_updated();
   }
 
   function renderBook() {

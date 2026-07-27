@@ -139,3 +139,95 @@
 
   console.info('[native] Bniine native bridge ready.');
 })();
+
+/* ==========================================================================
+   MOBILE UI: convert the inline Souk Orders panel into a modal.
+   Runs on ALL platforms (native + dev-browser preview) so the Android WebView
+   and the local `python -m http.server` preview look the same.
+   ========================================================================== */
+(function setupOrdersModal() {
+  'use strict';
+  const boot = () => {
+    const stalls = document.querySelector('.stalls');
+    const hudActions = document.querySelector('.hud__actions');
+    if (!stalls || !hudActions || document.getElementById('ordersBtn')) return;
+
+    // 1. Build the modal shell and move the stalls into it (keeps IDs, so
+    //    game.js still finds #orders, #freeCrateBtn, #challengeCard, etc.).
+    const modal = document.createElement('div');
+    modal.className = 'modal modal--orders';
+    modal.id = 'ordersModal';
+    modal.setAttribute('role', 'dialog');
+    modal.setAttribute('aria-labelledby', 'ordersModalTitle');
+    modal.setAttribute('aria-hidden', 'true');
+    modal.innerHTML = `
+      <div class="modal__panel modal__panel--orders">
+        <button class="modal__close" id="ordersModalClose" type="button" aria-label="Close">
+          <svg viewBox="0 0 24 24"><use href="#i-close"/></svg>
+        </button>
+        <h2 id="ordersModalTitle" class="modal__title">Souk Orders</h2>
+        <p class="modal__lede">Serve the customers waiting at your stall.</p>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    const panel = modal.querySelector('.modal__panel--orders');
+    // Remove the redundant title inside the moved stalls, then append everything else.
+    const stallsTitle = stalls.querySelector('.stalls__title');
+    if (stallsTitle) stallsTitle.remove();
+    stalls.classList.add('stalls--in-modal');
+    panel.appendChild(stalls);
+
+    // 2. Add a "Souk Orders" button in the HUD, before the Spice Crate button.
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn--icon btn--orders';
+    btn.id = 'ordersBtn';
+    btn.setAttribute('aria-label', 'Souk Orders');
+    btn.innerHTML = `
+      <svg viewBox="0 0 64 64"><use href="#i-tea"/></svg>
+      <span class="btn__badge" id="ordersBadge" aria-hidden="true">0</span>
+    `;
+    const crateBtn = document.getElementById('crateBtn');
+    if (crateBtn) hudActions.insertBefore(btn, crateBtn); else hudActions.appendChild(btn);
+
+    // 3. Wire open/close.
+    const open = () => {
+      modal.classList.add('is-open');
+      modal.setAttribute('aria-hidden', 'false');
+    };
+    const close = () => {
+      modal.classList.remove('is-open');
+      modal.setAttribute('aria-hidden', 'true');
+    };
+    btn.addEventListener('click', open);
+    modal.querySelector('#ordersModalClose').addEventListener('click', close);
+    modal.addEventListener('click', (e) => { if (e.target === modal) close(); });
+
+    // Auto-close when the player picks an order (they need the board back).
+    document.getElementById('orders')?.addEventListener('click', (e) => {
+      if (e.target.closest('.order')) close();
+    });
+
+    // 4. Live badge: pending order count + free-crate indicator.
+    const badge = document.getElementById('ordersBadge');
+    const refreshBadge = () => {
+      const ordersEl = document.getElementById('orders');
+      const count = ordersEl ? ordersEl.querySelectorAll('.order:not(.is-done)').length : 0;
+      const freeReady = !document.getElementById('freeCrateBtn')?.disabled;
+      badge.textContent = String(count);
+      btn.classList.toggle('has-free-crate', freeReady);
+      badge.style.display = count > 0 ? '' : 'none';
+    };
+    window.__bniine_orders_updated = refreshBadge;
+    // First paint (game.js may not have called renderOrders yet — retry once).
+    refreshBadge();
+    setTimeout(refreshBadge, 400);
+    setInterval(refreshBadge, 3000);   // catches the free-crate cooldown ticking down
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();

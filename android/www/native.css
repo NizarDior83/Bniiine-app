@@ -234,3 +234,130 @@ body {
 @media (max-width: 400px) {
   .scene__lantern { display: none; }
 }
+
+/* ==========================================================================
+   ORDERS MODAL — Souk Orders panel converted to a button-opened modal
+   The .stalls block is moved into #ordersModal by native.js; here we style it
+   ========================================================================== */
+
+/* HUD button with count badge */
+.btn--orders { position: relative; }
+.btn--orders .btn__badge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #E63946, #B02033);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 20px;
+  text-align: center;
+  border: 2px solid rgba(255, 249, 234, 0.95);
+  box-shadow: 0 2px 4px rgba(43,24,16,0.5);
+  pointer-events: none;
+}
+.btn--orders.has-free-crate::after {
+  content: '';
+  position: absolute;
+  bottom: -3px;
+  right: -3px;
+  width: 10px;
+  height: 10px;
+  background: radial-gradient(circle, #FFD166 30%, #E28C55 90%);
+  border-radius: 999px;
+  border: 2px solid rgba(255, 249, 234, 0.95);
+  animation: bniineBadgePulse 1400ms ease-in-out infinite;
+}
+@keyframes bniineBadgePulse {
+  0%, 100% { transform: scale(1);   opacity: 1; }
+  50%      { transform: scale(1.2); opacity: 0.85; }
+}
+
+/* Orders modal panel: give it a bit of room and native feel */
+.modal--orders .modal__panel--orders {
+  padding: 16px 14px 14px;
+  gap: 12px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* .stalls got moved inside the modal — strip its dark gradient (the modal
+   already has its own background) and drop its border so it looks integrated. */
+.stalls--in-modal {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  color: var(--midnight) !important;
+  gap: 10px !important;
+}
+
+/* Inside the modal, orders should stack vertically (plenty of room) instead of
+   being a horizontally scrolling strip. */
+.stalls--in-modal .orders {
+  flex-direction: column !important;
+  overflow-x: visible !important;
+  gap: 8px;
+}
+.stalls--in-modal .order {
+  width: 100% !important;
+  grid-template-columns: 48px 44px 1fr auto !important;
+  padding: 8px 10px !important;
+}
+
+/* Order card: customer avatar on the left ---------------------------------- */
+.order__avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #FFF9EA, #F5E6C8);
+  border: 2px solid var(--gold);
+  box-shadow: inset 0 -2px 0 rgba(122,30,40,0.15);
+  display: grid;
+  place-items: end center;
+  flex-shrink: 0;
+}
+.order__avatar img,
+.order__avatar picture {
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  object-fit: cover;
+  display: block;
+  transform: translateY(4px);   /* nudge portrait so the head sits in the circle */
+}
+
+/* Slightly bigger dish icon next to the avatar */
+.stalls--in-modal .order__icon {
+  width: 44px;
+  height: 44px;
+  padding: 4px;
+}
+
+/* Challenge card inside the modal: give it a warm cream background */
+.stalls--in-modal .challenge {
+  background: linear-gradient(180deg, rgba(255,249,234,0.98), rgba(245,230,200,0.94));
+  border: 1.5px solid var(--gold);
+  color: var(--midnight);
+}
+.stalls--in-modal .challenge__eyebrow { color: var(--berry); }
+.stalls--in-modal .challenge__name    { color: var(--midnight); font-size: 13px; }
+
+/* Free-crate CTA styled as a primary button inside the modal */
+.stalls--in-modal #freeCrateBtn {
+  background: linear-gradient(180deg, var(--gold), var(--saffron));
+  color: var(--midnight);
+  border: 1.5px solid var(--berry);
+  border-radius: 12px;
+  font-weight: 800;
+  box-shadow: inset 0 -3px 0 rgba(122,30,40,0.2), 0 4px 10px rgba(43,24,16,0.25);
+}
+.stalls--in-modal #freeCrateBtn:disabled {
+  filter: grayscale(0.6);
+  opacity: 0.75;
+}
